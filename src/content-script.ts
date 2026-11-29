@@ -10,7 +10,7 @@ const markPageAsVisited = () => {
   if (isNaN(id)) return;
   return addReadComic(id);
 };
-markPageAsVisited();
+const markVisitedPromise = markPageAsVisited();
 
 const getRandomComic = (min: number, max: number, visited: bigint) => {
   // generate an array with all unread comics
@@ -48,6 +48,7 @@ const getLatestComicId = async (): Promise<number> => {
 
 (async () => {
   const links = insertButtons("Random Unread");
+  await markVisitedPromise;
   const id = getRandomComic(1, await getLatestComicId(), await getReadComics());
   for (const link of links) {
     if (id === undefined) {
