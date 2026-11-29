@@ -4,7 +4,7 @@
  * @param id
  */
 export const addId = (readComics: bigint, id: number): bigint => {
-  return readComics + (1n << BigInt(id));
+  return readComics | (1n << BigInt(id));
 };
 
 /**
@@ -51,9 +51,15 @@ export const addReadComic = async (id: number): Promise<void> => {
 };
 
 export const parseUrl = (url: string): number => {
-  const { host, pathname } = new URL(url);
-  if (host !== "xkcd.com") return NaN;
-  const matches = pathname.match(/^\/(\d+)\/$/);
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return NaN;
+  }
+  const { host, pathname } = parsed;
+  if (host !== "xkcd.com" && host !== "www.xkcd.com") return NaN;
+  const matches = pathname.match(/^\/(\d+)\/?$/);
   if (!matches) return NaN;
   return parseInt(matches[1], 10);
 };
@@ -79,7 +85,7 @@ export const $ = (selector: string) => {
   };
 
   wrapper.val = ((value?: string): string | void => {
-    if (!value) {
+    if (value === undefined) {
       return (wrapper as (HTMLInputElement | HTMLTextAreaElement) &
         ElementWithUtilities).value;
     }
